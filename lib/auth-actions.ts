@@ -15,6 +15,7 @@ import {
   sql, getAuthSecret,
   SESSION_COOKIE, SESSION_DAYS, type Role,
 } from "./db";
+import { tr } from "./action-i18n";
 
 export interface ActionResult {
   ok: boolean;
@@ -60,23 +61,23 @@ export async function loginAction(
 ): Promise<ActionResult> {
   const username = String(formData.get("username") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  if (!username || !password) return { ok: false, error: "ইউজারনেম ও পাসওয়ার্ড দুটোই দিন।" };
+  if (!username || !password) return { ok: false, error: tr("ইউজারনেম ও পাসওয়ার্ড দুটোই দিন।") };
   if (!getAuthSecret()) {
-    return { ok: false, error: "সার্ভারে AUTH_SECRET সেট করা হয়নি — লগইন করা যাচ্ছে না।" };
+    return { ok: false, error: tr("সার্ভারে AUTH_SECRET সেট করা হয়নি — লগইন করা যাচ্ছে না।") };
   }
   let role: Role;
   try {
     const r = await sql`SELECT * FROM users WHERE username = ${username} LIMIT 1`;
     const u = r.rows[0];
-    if (!u) return { ok: false, error: "ভুল ইউজারনেম বা পাসওয়ার্ড।" };
+    if (!u) return { ok: false, error: tr("ভুল ইউজারনেম বা পাসওয়ার্ড।") };
     const match = await bcrypt.compare(password, String(u.password_hash));
-    if (!match) return { ok: false, error: "ভুল ইউজারনেম বা পাসওয়ার্ড।" };
+    if (!match) return { ok: false, error: tr("ভুল ইউজারনেম বা পাসওয়ার্ড।") };
     role = u.role as Role;
     // বন্ধ দোকানের ব্যবহারকারী (সুপার অ্যাডমিন ছাড়া) লগইন করতে পারবে না
     if (role !== "super_admin" && u.store_id) {
       const s = await sql`SELECT status FROM stores WHERE id = ${String(u.store_id)} LIMIT 1`;
       if (s.rows[0] && String(s.rows[0].status) === "suspended") {
-        return { ok: false, error: "এই দোকানটি বর্তমানে বন্ধ আছে। সুপার অ্যাডমিনের সাথে যোগাযোগ করুন।" };
+        return { ok: false, error: tr("এই দোকানটি বর্তমানে বন্ধ আছে। সুপার অ্যাডমিনের সাথে যোগাযোগ করুন।") };
       }
     }
     await createSessionCookie({
@@ -87,7 +88,7 @@ export async function loginAction(
       storeId: u.store_id ? String(u.store_id) : null,
     });
   } catch {
-    return { ok: false, error: "ডেটাবেসের সাথে সংযোগ করা যাচ্ছে না। পরে আবার চেষ্টা করুন।" };
+    return { ok: false, error: tr("ডেটাবেসের সাথে সংযোগ করা যাচ্ছে না। পরে আবার চেষ্টা করুন।") };
   }
   // লগইন পেজে ?next= থাকলে সেখানে ফেরত যাওয়া হয় — শুধু নিজের রোলের
   // প্যানেলের ভেতরের পাথ হলেই; নইলে নিজের প্যানেলের হোমে।

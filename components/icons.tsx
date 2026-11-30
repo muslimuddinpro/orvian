@@ -187,9 +187,9 @@ export function IconArrowUp({ size = 24 }: IconProps) {
   );
 }
 
-// Orvian লোগো মার্ক (inline SVG) — নীল শপিং ব্যাগ, হাতে ধরা হাতলসহ।
-// রঙ সাইটের থিমে: ব্যাগ গাঢ় নীল #1e3a8a, হাতল ব্র্যান্ড নীল #2563eb।
-// PNG নয়, তাই GitHub-এ পুশ করা যায়।
+// Orvian লোগো মার্ক (inline SVG) — কালো শপিং ব্যাগ, কমলা হাতলসহ।
+// রঙ সাইটের থিমে: ব্যাগ কালো #111111, হাতল কমলা অ্যাকসেন্ট #c2410c।
+// PNG নয়, তাই GitHub-এ পুশ করা যায়.
 export function LogoMark({ size = 34 }: IconProps) {
   const width = Math.round((size * 60) / 56);
   return (
@@ -200,8 +200,8 @@ export function LogoMark({ size = 34 }: IconProps) {
       viewBox="0 0 60 56"
       aria-hidden="true"
     >
-      <path d="M12 18h36l-4 32a4 4 0 0 1-4 3.6H20A4 4 0 0 1 16 50L12 18Z" fill="#1e3a8a" />
-      <path d="M21 18v-3a9 9 0 0 1 18 0v3" fill="none" stroke="#2563eb" strokeWidth="4" strokeLinecap="round" />
+      <path d="M12 18h36l-4 32a4 4 0 0 1-4 3.6H20A4 4 0 0 1 16 50L12 18Z" fill="#111111" />
+      <path d="M21 18v-3a9 9 0 0 1 18 0v3" fill="none" stroke="#c2410c" strokeWidth="4" strokeLinecap="round" />
       <path d="M24 30h12" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
       <path d="M24 38h8" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
     </svg>

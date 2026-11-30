@@ -8,6 +8,7 @@
 import { createClient, createPool, type QueryResult, type QueryResultRow } from "@vercel/postgres";
 import { jwtVerify, type JWTPayload } from "jose";
 import { cookies } from "next/headers";
+import { tr } from "./action-i18n";
 import type { DB, Store, Category, Product, Order, OrderItem } from "./store";
 
 type Primitive = string | number | boolean | undefined | null | string[];
@@ -29,8 +30,8 @@ function getExecutor(): SqlExecutor {
   const cs = getConnectionString();
   if (!cs) {
     throw new Error(
-      "ডেটাবেস সংযোগ সেট করা হয়নি — DATABASE_URL (অথবা POSTGRES_URL) env var দিন। " +
-      "Vercel-এ Neon Postgres ইন্টিগ্রেশন যাচাই করুন।"
+      tr("ডেটাবেস সংযোগ সেট করা হয়নি — DATABASE_URL (অথবা POSTGRES_URL) env var দিন। " +
+      "Vercel-এ Neon Postgres ইন্টিগ্রেশন যাচাই করুন।")
     );
   }
   if (cs.includes("-pooler.")) {
@@ -152,21 +153,21 @@ export async function getSession(): Promise<SessionUser | null> {
 /** সেশন আবশ্যক — না থাকলে ত্রুটি ছোড়ে (সার্ভার অ্যাকশন থেকে ব্যবহারের জন্য)। */
 export async function requireSession(): Promise<SessionUser> {
   const s = await getSession();
-  if (!s) throw new Error("লগইন করা নেই। অনুগ্রহ করে আবার লগইন করুন।");
+  if (!s) throw new Error(tr("লগইন করা নেই। অনুগ্রহ করে আবার লগইন করুন।"));
   return s;
 }
 
 /** নির্দিষ্ট রোল আবশ্যক — রোল না মিললে ত্রুটি ছোড়ে। */
 export async function requireRole(...roles: Role[]): Promise<SessionUser> {
   const s = await requireSession();
-  if (!roles.includes(s.role)) throw new Error("এই কাজের অনুমতি আপনার নেই।");
+  if (!roles.includes(s.role)) throw new Error(tr("এই কাজের অনুমতি আপনার নেই।"));
   return s;
 }
 
 /** দোকানের স্কোপ যাচাই: সুপার অ্যাডমিন যেকোনো দোকান; বাকিরা শুধু নিজের দোকান। */
 export function assertStoreScope(me: SessionUser, storeId: string): void {
   if (me.role === "super_admin") return;
-  if (me.storeId !== storeId) throw new Error("আপনি শুধু নিজের দোকানের ডেটা ব্যবহার করতে পারবেন।");
+  if (me.storeId !== storeId) throw new Error(tr("আপনি শুধু নিজের দোকানের ডেটা ব্যবহার করতে পারবেন।"));
 }
 
 // ---------- সারি → টাইপ ম্যাপার (DB কলাম snake_case → অ্যাপ camelCase) ----------
@@ -268,13 +269,28 @@ export async function getPublicCounts(): Promise<{ stores: number; products: num
   }
 }
 
-/** সক্রিয় দোকানের তালিকা (পাবলিক পেজ) — বন্ধ দোকান তালিকায় আসে না। */
-export async function getActiveStores(): Promise<{ id: string; name: string; slug: string; description: string }[]> {
+/** সক্রিয় দোকানের তালিকা (পাবলিক পেজ) — বন্ধ দোকান তালিকায় আসে না।
+ * প্রতিটি দোকানের ক্যাটাগরির নামও দেওয়া হয়, যাতে শোকেসে "এখানে আছে /
+ * Great for" লাইন দেখানো যায়। */
+export async function getActiveStores(): Promise<{
+  id: string; name: string; slug: string; description: string; categories: string[];
+}[]> {
   try {
     const rows = (await sql`SELECT id, name, slug, description FROM stores
       WHERE status = 'active' ORDER BY name ASC`).rows;
+    const cats = (await sql`SELECT store_id, name FROM categories
+      WHERE store_id IN (SELECT id FROM stores WHERE status = 'active')
+      ORDER BY name ASC`).rows;
+    const byStore = new Map<string, string[]>();
+    for (const c of cats) {
+      const sid = String(c.store_id);
+      const list = byStore.get(sid) ?? [];
+      if (list.length < 3) list.push(String(c.name));
+      byStore.set(sid, list);
+    }
     return rows.map((r) => ({
       id: s(r.id), name: s(r.name), slug: s(r.slug), description: s(r.description),
+      categories: byStore.get(s(r.id)) ?? [],
     }));
   } catch {
     return [];

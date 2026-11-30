@@ -5,7 +5,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { bnNum, taka, type Store } from "@/lib/store";
+import { numFor, takaFor, paymentMethodFor, translateActionMessage } from "@/lib/i18n";
+import { useLang } from "./LanguageProvider";
+import { type Store } from "@/lib/store";
 import { loadCart, clearCart, cartTotal, type CartItem } from "@/components/cart";
 import { placeOrder } from "@/lib/actions";
 
@@ -20,6 +22,7 @@ export default function CheckoutForm({ store }: { store: Store }) {
   const [trxId, setTrxId] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const { lang, t } = useLang();
 
   useEffect(() => {
     setCart(loadCart(store.slug));
@@ -32,7 +35,7 @@ export default function CheckoutForm({ store }: { store: Store }) {
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErr("");
-    if (cart.length === 0) { setErr("কার্ট খালি — প্রথমে পণ্য যোগ করুন।"); return; }
+    if (cart.length === 0) { setErr(t.checkout.cartEmptyError); return; }
     setBusy(true);
     const r = await placeOrder({
       storeSlug: store.slug,
@@ -44,17 +47,17 @@ export default function CheckoutForm({ store }: { store: Store }) {
       items: cart.map((i) => ({ productId: i.productId, qty: i.qty })),
     });
     setBusy(false);
-    if (!r.ok) { setErr(r.error); return; }
+    if (!r.ok) { setErr(translateActionMessage(lang, r.error)); return; }
     clearCart(store.slug);
     router.push(`/order/${r.orderNo}?phone=${encodeURIComponent(phone.trim())}`);
   };
 
-  if (!loaded) return <p>লোড হচ্ছে…</p>;
+  if (!loaded) return <p>{t.common.loading}</p>;
   if (cart.length === 0) {
     return (
       <div className="empty">
-        <b>কার্ট খালি</b>
-        <Link href={`/store/${store.slug}`}>দোকানে ফিরে পণ্য যোগ করুন</Link>
+        <b>{t.checkout.emptyTitle}</b>
+        <Link href={`/store/${store.slug}`}>{t.checkout.emptyLink}</Link>
       </div>
     );
   }
@@ -62,40 +65,39 @@ export default function CheckoutForm({ store }: { store: Store }) {
   return (
     <div className="grid grid-2">
       <div className="card">
-        <h2 style={{ marginTop: 0 }}>আপনার তথ্য</h2>
+        <h2 style={{ marginTop: 0 }}>{t.checkout.infoTitle}</h2>
         <form onSubmit={submit}>
-          <label>নাম</label>
-          <input value={name} onChange={(e) => setName(e.target.value)} required placeholder="আপনার নাম" />
-          <label>ফোন নম্বর</label>
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} required placeholder="০১XXXXXXXXX" />
-          <label>ঠিকানা</label>
-          <textarea value={address} onChange={(e) => setAddress(e.target.value)} required placeholder="ডেলিভারির ঠিকানা" />
-          <label>পেমেন্টের মাধ্যম</label>
+          <label>{t.checkout.nameLabel}</label>
+          <input value={name} onChange={(e) => setName(e.target.value)} required placeholder={t.checkout.namePh} />
+          <label>{t.checkout.phoneLabel}</label>
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} required placeholder={t.checkout.phonePh} />
+          <label>{t.checkout.addressLabel}</label>
+          <textarea value={address} onChange={(e) => setAddress(e.target.value)} required placeholder={t.checkout.addressPh} />
+          <label>{t.checkout.methodLabel}</label>
           <div className="row" style={{ gap: 16 }}>
             <label style={{ display: "flex", alignItems: "center", gap: 6, margin: 0 }}>
               <input
                 type="radio" name="method" value="cod" style={{ width: "auto", minHeight: "auto" }}
                 checked={method === "cod"} onChange={() => setMethod("cod")}
               />
-              ক্যাশ অন ডেলিভারি
+              {paymentMethodFor(lang, "cod")}
             </label>
             <label style={{ display: "flex", alignItems: "center", gap: 6, margin: 0 }}>
               <input
                 type="radio" name="method" value="bkash" style={{ width: "auto", minHeight: "auto" }}
                 checked={method === "bkash"} onChange={() => setMethod("bkash")}
               />
-              বিকাশ
+              {paymentMethodFor(lang, "bkash")}
             </label>
           </div>
           {method === "bkash" && (
             <>
               <div className="notice mt">
-                <b>বিকাশে পেমেন্ট</b>
-                দোকানের বিকাশ নম্বরে ({store.bkashNumber || "দোকানের পেজে দেখুন"}) টাকা পাঠিয়ে নিচে TrxID দিন।
-                দোকানের অ্যাডমিন TrxID মিলিয়ে অর্ডারটি নিশ্চিত করবেন।
+                <b>{t.checkout.bkashNoticeTitle}</b>
+                {t.checkout.bkashNoticeText(store.bkashNumber || t.checkout.bkashNumberFallback)}
               </div>
-              <label>বিকাশ TrxID</label>
-              <input value={trxId} onChange={(e) => setTrxId(e.target.value)} required placeholder="যেমন: 9HX7K2LMNP" />
+              <label>{t.checkout.trxLabel}</label>
+              <input value={trxId} onChange={(e) => setTrxId(e.target.value)} required placeholder={t.checkout.trxPh} />
             </>
           )}
           {err && (
@@ -103,31 +105,31 @@ export default function CheckoutForm({ store }: { store: Store }) {
               {err}
             </div>
           )}
-          <button className="btn mt" type="submit" disabled={busy} style={{ width: "100%" }}>
-            {busy ? "অর্ডার করা হচ্ছে…" : `অর্ডার করুন — ${taka(total)}`}
+          <button className="btn btn-accent mt" type="submit" disabled={busy} style={{ width: "100%" }}>
+            {busy ? t.checkout.submitBusy : `${t.checkout.submit} — ${takaFor(lang, total)}`}
           </button>
         </form>
       </div>
       <div className="card">
-        <h2 style={{ marginTop: 0 }}>অর্ডারের বিবরণ</h2>
+        <h2 style={{ marginTop: 0 }}>{t.checkout.summaryTitle}</h2>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>পণ্য</th><th>পরিমাণ</th><th>মোট</th></tr></thead>
+            <thead><tr><th>{t.common.thProduct}</th><th>{t.common.thQty}</th><th>{t.common.thTotal}</th></tr></thead>
             <tbody>
               {cart.map((i) => (
                 <tr key={i.productId}>
                   <td>{i.name}</td>
-                  <td>{bnNum(i.qty)}</td>
-                  <td>{taka(i.price * i.qty)}</td>
+                  <td>{numFor(lang, i.qty)}</td>
+                  <td>{takaFor(lang, i.price * i.qty)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <p style={{ marginTop: 12 }}>
-          পণ্যের মোট: <b>{taka(subtotal)}</b>
-          {" · "}ডেলিভারি চার্জ: <b>{taka(store.deliveryCharge)}</b>
-          {" · "}সর্বমোট: <b>{taka(total)}</b>
+          {t.common.subtotal}: <b>{takaFor(lang, subtotal)}</b>
+          {" · "}{t.common.deliveryCharge}: <b>{takaFor(lang, store.deliveryCharge)}</b>
+          {" · "}{t.common.grandTotal}: <b>{takaFor(lang, total)}</b>
         </p>
       </div>
     </div>

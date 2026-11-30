@@ -5,7 +5,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { IconBox, IconCart } from "./icons";
-import { bnNum, taka, type Category, type Product, type Store } from "@/lib/store";
+import { numFor, numUnit, takaFor } from "@/lib/i18n";
+import { useLang } from "./LanguageProvider";
+import { type Category, type Product, type Store } from "@/lib/store";
 import {
   loadCart, addToCart, setQty, cartTotal, cartCount, type CartItem,
 } from "./cart";
@@ -13,16 +15,17 @@ import {
 /** পণ্য বিস্তারিত পেজেও ব্যবহৃত "কার্টে যোগ করুন" বোতাম। */
 export function AddToCartButton({ slug, product }: { slug: string; product: Product }) {
   const [added, setAdded] = useState(false);
+  const { t } = useLang();
   if (product.stock <= 0) {
     return (
       <button className="btn btn-small" type="button" disabled>
-        স্টক নেই
+        {t.common.outOfStock}
       </button>
     );
   }
   return (
     <button
-      className="btn btn-small"
+      className="btn btn-accent btn-small"
       type="button"
       onClick={() => {
         addToCart(slug, { productId: product.id, name: product.name, price: product.price });
@@ -30,7 +33,7 @@ export function AddToCartButton({ slug, product }: { slug: string; product: Prod
         setTimeout(() => setAdded(false), 1500);
       }}
     >
-      {added ? "যোগ হয়েছে" : "কার্টে যোগ করুন"}
+      {added ? t.storefront.added : t.storefront.addToCart}
     </button>
   );
 }
@@ -45,6 +48,7 @@ export default function Storefront({
   const [cat, setCat] = useState<string>("all");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [msg, setMsg] = useState("");
+  const { lang, t } = useLang();
 
   useEffect(() => {
     setCart(loadCart(store.slug));
@@ -58,7 +62,7 @@ export default function Storefront({
   const onAdd = (p: Product) => {
     const next = addToCart(store.slug, { productId: p.id, name: p.name, price: p.price });
     setCart(next);
-    setMsg(`“${p.name}” কার্টে যোগ হয়েছে।`);
+    setMsg(t.storefront.addedToast(p.name));
     setTimeout(() => setMsg(""), 2000);
   };
 
@@ -69,9 +73,9 @@ export default function Storefront({
     <>
       {msg && <div className="toast toast-success" role="status">{msg}</div>}
 
-      <div className="tabs" role="tablist" aria-label="ক্যাটাগরি">
+      <div className="tabs" role="tablist" aria-label={t.storefront.categoriesAria}>
         <button type="button" className={cat === "all" ? "on" : ""} onClick={() => setCat("all")}>
-          সব পণ্য ({bnNum(products.length)})
+          {t.storefront.allProducts} ({numFor(lang, products.length)})
         </button>
         {categories.map((c) => (
           <button
@@ -80,7 +84,7 @@ export default function Storefront({
             className={cat === c.id ? "on" : ""}
             onClick={() => setCat(c.id)}
           >
-            {c.name} ({bnNum(products.filter((p) => p.categoryId === c.id).length)})
+            {c.name} ({numFor(lang, products.filter((p) => p.categoryId === c.id).length)})
           </button>
         ))}
       </div>
@@ -88,8 +92,8 @@ export default function Storefront({
       {visible.length === 0 ? (
         <div className="empty">
           <span className="empty-icon"><IconBox /></span>
-          <b>এই ক্যাটাগরিতে এখনো কোনো পণ্য নেই</b>
-          অন্য ক্যাটাগরি দেখুন, অথবা পরে আবার আসুন।
+          <b>{t.storefront.emptyTitle}</b>
+          {t.storefront.emptyText}
         </div>
       ) : (
         <div className="grid grid-3">
@@ -106,8 +110,8 @@ export default function Storefront({
                 <div
                   style={{
                     height: 160, borderRadius: 8, marginBottom: 8,
-                    background: "var(--brand-tint)", display: "flex",
-                    alignItems: "center", justifyContent: "center", color: "var(--brand-dark)",
+                    background: "var(--bg-soft)", display: "flex",
+                    alignItems: "center", justifyContent: "center", color: "var(--ink)",
                   }}
                 >
                   <IconBox size={48} />
@@ -117,24 +121,24 @@ export default function Storefront({
                 <Link href={`/store/${store.slug}/product/${p.id}`}>{p.name}</Link>
               </h3>
               <p className="muted" style={{ margin: "0 0 8px" }}>
-                {p.description ? p.description.slice(0, 80) : "—"}
+                {p.description ? p.description.slice(0, 80) : t.storefront.noDescription}
               </p>
-              <p style={{ margin: "0 0 8px", fontSize: 20, fontWeight: 700, color: "var(--brand-dark)" }}>
-                {taka(p.price)}
+              <p style={{ margin: "0 0 8px", fontSize: 20, fontWeight: 700, color: "var(--accent)" }}>
+                {takaFor(lang, p.price)}
               </p>
               <p style={{ margin: "0 0 12px" }}>
                 {p.stock > 0 ? (
-                  <span className="badge">স্টকে আছে ({bnNum(p.stock)}টি)</span>
+                  <span className="badge">{t.common.inStock} ({numUnit(lang, p.stock)})</span>
                 ) : (
-                  <span className="badge bad">স্টক নেই</span>
+                  <span className="badge bad">{t.common.outOfStock}</span>
                 )}
               </p>
               <div className="row">
-                <button className="btn btn-small" type="button" disabled={p.stock <= 0} onClick={() => onAdd(p)}>
-                  কার্টে যোগ করুন
+                <button className="btn btn-accent btn-small" type="button" disabled={p.stock <= 0} onClick={() => onAdd(p)}>
+                  {t.storefront.addToCart}
                 </button>
                 <Link className="btn btn-ghost btn-small" href={`/store/${store.slug}/product/${p.id}`}>
-                  বিস্তারিত
+                  {t.storefront.details}
                 </Link>
               </div>
             </div>
@@ -144,52 +148,52 @@ export default function Storefront({
 
       <div className="card mt">
         <h2 style={{ marginTop: 0 }}>
-          <IconCart size={22} /> আপনার কার্ট ({bnNum(count)}টি পণ্য)
+          <IconCart size={22} /> {t.storefront.cartTitle} ({numUnit(lang, count)})
         </h2>
         {cart.length === 0 ? (
-          <p className="muted">কার্ট খালি — উপরে থেকে পণ্য যোগ করুন।</p>
+          <p className="muted">{t.storefront.cartEmpty}</p>
         ) : (
           <>
             <div className="table-wrap">
               <table>
                 <thead>
-                  <tr><th>পণ্য</th><th>দাম</th><th>পরিমাণ</th><th>মোট</th></tr>
+                  <tr><th>{t.common.thProduct}</th><th>{t.common.thPrice}</th><th>{t.common.thQty}</th><th>{t.common.thTotal}</th></tr>
                 </thead>
                 <tbody>
                   {cart.map((i) => (
                     <tr key={i.productId}>
                       <td>{i.name}</td>
-                      <td>{taka(i.price)}</td>
+                      <td>{takaFor(lang, i.price)}</td>
                       <td>
                         <span className="row">
                           <button
                             type="button" className="btn btn-ghost btn-small"
                             onClick={() => setCart(setQty(store.slug, i.productId, i.qty - 1))}
-                            aria-label="কমান"
+                            aria-label={t.storefront.decrease}
                           >−</button>
-                          {bnNum(i.qty)}
+                          {numFor(lang, i.qty)}
                           <button
                             type="button" className="btn btn-ghost btn-small"
                             onClick={() => setCart(setQty(store.slug, i.productId, i.qty + 1))}
-                            aria-label="বাড়ান"
+                            aria-label={t.storefront.increase}
                           >+</button>
                         </span>
                       </td>
-                      <td>{taka(i.price * i.qty)}</td>
+                      <td>{takaFor(lang, i.price * i.qty)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             <p style={{ marginTop: 12 }}>
-              পণ্যের মোট: <b>{taka(total)}</b>
+              {t.common.subtotal}: <b>{takaFor(lang, total)}</b>
               {store.deliveryCharge > 0 && (
-                <> · ডেলিভারি চার্জ: <b>{taka(store.deliveryCharge)}</b></>
+                <> · {t.common.deliveryCharge}: <b>{takaFor(lang, store.deliveryCharge)}</b></>
               )}
-              {" · "}সর্বমোট: <b>{taka(total + store.deliveryCharge)}</b>
+              {" · "}{t.common.grandTotal}: <b>{takaFor(lang, total + store.deliveryCharge)}</b>
             </p>
-            <Link className="btn" href={`/store/${store.slug}/checkout`}>
-              চেকআউট করুন
+            <Link className="btn btn-accent" href={`/store/${store.slug}/checkout`}>
+              {t.storefront.checkout}
             </Link>
           </>
         )}

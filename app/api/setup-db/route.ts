@@ -6,6 +6,7 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { SCHEMA_SQL } from "@/lib/schema-sql";
+import { tr } from "@/lib/action-i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -13,20 +14,20 @@ export async function POST(req: Request) {
   const secret = process.env.SETUP_SECRET;
   if (!secret) {
     return NextResponse.json(
-      { ok: false, error: "SETUP_SECRET সার্ভারে সেট করা হয়নি।" },
+      { ok: false, error: tr("SETUP_SECRET সার্ভারে সেট করা হয়নি।") },
       { status: 500 }
     );
   }
   const provided = req.headers.get("x-setup-secret");
   if (provided !== secret) {
-    return NextResponse.json({ ok: false, error: "অননুমোদিত।" }, { status: 401 });
+    return NextResponse.json({ ok: false, error: tr("অননুমোদিত।") }, { status: 401 });
   }
   try {
     await sql.query(SCHEMA_SQL);
-    return NextResponse.json({ ok: true, message: "ডেটাবেসের টেবিল তৈরি হয়েছে।" });
+    return NextResponse.json({ ok: true, message: tr("ডেটাবেসের টেবিল তৈরি হয়েছে।") });
   } catch (e) {
     return NextResponse.json(
-      { ok: false, error: e instanceof Error ? e.message : "টেবিল তৈরি করা যায়নি।" },
+      { ok: false, error: e instanceof Error ? e.message : tr("টেবিল তৈরি করা যায়নি।") },
       { status: 500 }
     );
   }

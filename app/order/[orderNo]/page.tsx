@@ -1,6 +1,7 @@
 import Link from "next/link";
 import TopNav from "@/components/TopNav";
-import { bnNum, taka, ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS } from "@/lib/store";
+import { numFor, takaFor, dateFor, orderStatusFor, paymentMethodFor } from "@/lib/i18n";
+import { getDict } from "@/lib/lang-server";
 import { getOrderByNo } from "@/lib/actions";
 import { getSession } from "@/lib/db";
 
@@ -17,73 +18,74 @@ export default async function OrderPage({
     getOrderByNo(params.orderNo, searchParams.phone ?? ""),
     getSession(),
   ]);
+  const { lang, t } = getDict();
 
   return (
     <>
       <TopNav loggedIn={!!me} />
       <main className="container">
         <div className="page-head">
-          <p className="crumb"><Link href="/">হোম</Link> / অর্ডার</p>
-          <h1 className="page-title">অর্ডার {params.orderNo.toUpperCase()}</h1>
+          <p className="crumb"><Link href="/">{t.common.home}</Link> / {t.orderPage.crumbCurrent}</p>
+          <h1 className="page-title">{t.orderPage.titlePrefix} {params.orderNo.toUpperCase()}</h1>
         </div>
         {!order ? (
           <div className="empty">
-            <b>অর্ডার পাওয়া যায়নি</b>
-            অর্ডার নম্বর ও ফোন নম্বর ঠিক আছে কি না দেখুন, অথবা{" "}
-            <Link href="/track">আবার চেষ্টা করুন</Link>।
+            <b>{t.orderPage.notFoundTitle}</b>
+            {t.orderPage.notFoundText}{" "}
+            <Link href="/track">{t.orderPage.tryAgain}</Link>{t.orderPage.notFoundEnd}
           </div>
         ) : (
           <div className="grid grid-2">
             <div className="card">
-              <h2 style={{ marginTop: 0 }}>অর্ডারের অবস্থা</h2>
+              <h2 style={{ marginTop: 0 }}>{t.orderPage.statusTitle}</h2>
               <p>
                 <span className="badge info" style={{ fontSize: 16, padding: "6px 14px" }}>
-                  {ORDER_STATUS_LABELS[order.status]}
+                  {orderStatusFor(lang, order.status)}
                 </span>
               </p>
-              <p className="muted">দোকান: {order.storeName} · তারিখ: {bnNum(order.createdAt)}</p>
-              <h3>ক্রেতা</h3>
+              <p className="muted">{t.orderPage.storeLabel}: {order.storeName} · {t.orderPage.dateLabel}: {dateFor(lang, order.createdAt)}</p>
+              <h3>{t.orderPage.customerTitle}</h3>
               <p>
                 {order.customerName}<br />
                 {order.customerPhone}<br />
                 {order.customerAddress}
               </p>
-              <h3>পেমেন্ট</h3>
+              <h3>{t.orderPage.paymentTitle}</h3>
               <p>
-                {PAYMENT_METHOD_LABELS[order.paymentMethod]}
+                {paymentMethodFor(lang, order.paymentMethod)}
                 {order.paymentMethod === "bkash" && order.bkashTrxId && (
                   <> · TrxID: {order.bkashTrxId}</>
                 )}
               </p>
             </div>
             <div className="card">
-              <h2 style={{ marginTop: 0 }}>অর্ডারের পণ্য</h2>
+              <h2 style={{ marginTop: 0 }}>{t.orderPage.itemsTitle}</h2>
               <div className="table-wrap">
                 <table>
-                  <thead><tr><th>পণ্য</th><th>দাম</th><th>পরিমাণ</th><th>মোট</th></tr></thead>
+                  <thead><tr><th>{t.common.thProduct}</th><th>{t.common.thPrice}</th><th>{t.common.thQty}</th><th>{t.common.thTotal}</th></tr></thead>
                   <tbody>
                     {order.items.map((i, idx) => (
                       <tr key={idx}>
                         <td>{i.productName}</td>
-                        <td>{taka(i.price)}</td>
-                        <td>{bnNum(i.qty)}</td>
-                        <td>{taka(i.price * i.qty)}</td>
+                        <td>{takaFor(lang, i.price)}</td>
+                        <td>{numFor(lang, i.qty)}</td>
+                        <td>{takaFor(lang, i.price * i.qty)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
               <p style={{ marginTop: 12 }}>
-                পণ্যের মোট: <b>{taka(order.subtotal)}</b>
-                {" · "}ডেলিভারি চার্জ: <b>{taka(order.deliveryCharge)}</b>
-                {" · "}সর্বমোট: <b>{taka(order.total)}</b>
+                {t.common.subtotal}: <b>{takaFor(lang, order.subtotal)}</b>
+                {" · "}{t.common.deliveryCharge}: <b>{takaFor(lang, order.deliveryCharge)}</b>
+                {" · "}{t.common.grandTotal}: <b>{takaFor(lang, order.total)}</b>
               </p>
-              <Link className="btn btn-ghost" href="/track">আরেকটি অর্ডার ট্র্যাক করুন</Link>
+              <Link className="btn btn-ghost" href="/track">{t.orderPage.trackAnother}</Link>
             </div>
           </div>
         )}
       </main>
-      <footer className="footer">Orvian</footer>
+      <footer className="footer">{t.common.footer}</footer>
     </>
   );
 }

@@ -1,10 +1,17 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import "./globals.css";
+import { dict, LANG_COOKIE, parseLang } from "@/lib/i18n";
+import { LanguageProvider } from "@/components/LanguageProvider";
 
-export const metadata: Metadata = {
-  title: "Orvian — সিঙ্গেল-স্টোর ইকমার্স SaaS",
-  description: "প্রত্যেক দোকানের নিজের অনলাইন দোকান — পণ্য, অর্ডার, ক্যাশ অন ডেলিভারি ও বিকাশ পেমেন্ট, এক জায়গায়।",
-};
+// কুকি (orvian-lang) দেখে প্রথম রেন্ডারেই সঠিক ভাষার শিরোনাম দেওয়া হয়।
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = parseLang(cookies().get(LANG_COOKIE)?.value);
+  return {
+    title: dict[lang].meta.title,
+    description: dict[lang].meta.description,
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -12,9 +19,12 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = parseLang(cookies().get(LANG_COOKIE)?.value);
   return (
-    <html lang="bn">
-      <body>{children}</body>
+    <html lang={lang} className={lang === "en" ? "lang-en" : undefined}>
+      <body>
+        <LanguageProvider initialLang={lang}>{children}</LanguageProvider>
+      </body>
     </html>
   );
 }

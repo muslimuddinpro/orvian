@@ -4,7 +4,8 @@ import TopNav from "@/components/TopNav";
 import { AddToCartButton } from "@/components/Storefront";
 import { IconBox } from "@/components/icons";
 import { getPublicStore, getSession } from "@/lib/db";
-import { bnNum, taka } from "@/lib/store";
+import { getDict } from "@/lib/lang-server";
+import { numUnit, takaFor } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export default async function ProductPage({ params }: { params: { slug: string; 
   if (!product) notFound();
   const category = categories.find((c) => c.id === product.categoryId);
   const related = products.filter((p) => p.id !== product.id && p.categoryId === product.categoryId).slice(0, 3);
+  const { lang, t } = getDict();
 
   return (
     <>
@@ -23,7 +25,7 @@ export default async function ProductPage({ params }: { params: { slug: string; 
       <main className="container">
         <div className="page-head">
           <p className="crumb">
-            <Link href="/">হোম</Link> / <Link href="/stores">দোকানগুলো</Link> /{" "}
+            <Link href="/">{t.common.home}</Link> / <Link href="/stores">{t.common.stores}</Link> /{" "}
             <Link href={`/store/${store.slug}`}>{store.name}</Link> / {product.name}
           </p>
         </div>
@@ -40,8 +42,8 @@ export default async function ProductPage({ params }: { params: { slug: string; 
               <div
                 style={{
                   height: 320, borderRadius: 8,
-                  background: "var(--brand-tint)", display: "flex",
-                  alignItems: "center", justifyContent: "center", color: "var(--brand-dark)",
+                  background: "var(--bg-soft)", display: "flex",
+                  alignItems: "center", justifyContent: "center", color: "var(--ink)",
                 }}
               >
                 <IconBox size={72} />
@@ -51,46 +53,46 @@ export default async function ProductPage({ params }: { params: { slug: string; 
           <div className="card">
             <h1 className="page-title" style={{ marginTop: 0 }}>{product.name}</h1>
             <p className="muted">
-              দোকান: <Link href={`/store/${store.slug}`}>{store.name}</Link>
-              {category && <> · ক্যাটাগরি: {category.name}</>}
+              {t.productPage.storeLabel}: <Link href={`/store/${store.slug}`}>{store.name}</Link>
+              {category && <> · {t.productPage.categoryLabel}: {category.name}</>}
             </p>
-            <p style={{ fontSize: 28, fontWeight: 700, color: "var(--brand-dark)", margin: "8px 0" }}>
-              {taka(product.price)}
+            <p style={{ fontSize: 28, fontWeight: 700, color: "var(--accent)", margin: "8px 0" }}>
+              {takaFor(lang, product.price)}
             </p>
             <p>
               {product.stock > 0 ? (
-                <span className="badge">স্টকে আছে ({bnNum(product.stock)}টি)</span>
+                <span className="badge">{t.common.inStock} ({numUnit(lang, product.stock)})</span>
               ) : (
-                <span className="badge bad">স্টক নেই</span>
+                <span className="badge bad">{t.common.outOfStock}</span>
               )}
             </p>
-            <p>{product.description || "এই পণ্যের বিবরণ দেওয়া হয়নি।"}</p>
+            <p>{product.description || t.productPage.noDescription}</p>
             <div className="row mt">
               <AddToCartButton slug={store.slug} product={product} />
-              <Link className="btn btn-ghost" href={`/store/${store.slug}`}>দোকানে ফিরুন</Link>
+              <Link className="btn btn-ghost" href={`/store/${store.slug}`}>{t.productPage.backToStore}</Link>
             </div>
             <p className="muted" style={{ marginTop: 16 }}>
-              ডেলিভারি চার্জ: {taka(store.deliveryCharge)} · ক্যাশ অন ডেলিভারি ও বিকাশ — দুটোই চলে।
+              {t.common.deliveryCharge}: {takaFor(lang, store.deliveryCharge)} · {t.productPage.deliveryNote}
             </p>
           </div>
         </div>
 
         {related.length > 0 && (
           <>
-            <div className="section-head"><h2>একই ক্যাটাগরির আরও পণ্য</h2></div>
+            <div className="section-head"><h2>{t.productPage.relatedTitle}</h2></div>
             <div className="grid grid-3">
               {related.map((p) => (
                 <Link className="card panel-card" key={p.id} href={`/store/${store.slug}/product/${p.id}`}>
                   <h3>{p.name}</h3>
-                  <p className="muted" style={{ margin: "0 0 8px" }}>{taka(p.price)}</p>
-                  <span className="go">বিস্তারিত দেখুন →</span>
+                  <p className="muted" style={{ margin: "0 0 8px" }}>{takaFor(lang, p.price)}</p>
+                  <span className="go">{t.productPage.detailsLink}</span>
                 </Link>
               ))}
             </div>
           </>
         )}
       </main>
-      <footer className="footer">Orvian</footer>
+      <footer className="footer">{t.common.footer}</footer>
     </>
   );
 }

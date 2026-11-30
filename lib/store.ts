@@ -1,6 +1,11 @@
 // Orvian — ডেটা মডেলের টাইপ ও সহায়ক ফাংশন।
 // ডেটা Postgres-এ থাকে (lib/db.ts, lib/actions.ts ও lib/schema.sql দেখুন)।
 // এই ফাইলে শুধু টাইপ, টাকার হিসাব, তারিখ ও স্লাগের সহায়ক ফাংশন আছে।
+// সংখ্যা/টাকা/লেবেল দেখানোর সময় ভাষা-সচেতন সংস্করণ (lib/i18n.ts-এর
+// numFor/takaFor/orderStatusFor/paymentMethodFor/planFor) ব্যবহার করুন;
+// নিচের bnNum/taka শুধু পুরনো বাংলা-স্থির আচরণের মোড়ক।
+
+import { numFor, takaFor } from "./i18n";
 
 export type StoreStatus = "active" | "suspended";
 
@@ -76,18 +81,9 @@ export interface DB {
 
 export const ORDER_STATUSES: OrderStatus[] = ["pending", "confirmed", "shipped", "delivered", "cancelled"];
 
-export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: "অপেক্ষমাণ",
-  confirmed: "নিশ্চিত",
-  shipped: "পাঠানো হয়েছে",
-  delivered: "ডেলিভারি সম্পন্ন",
-  cancelled: "বাতিল",
-};
-
-export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  cod: "ক্যাশ অন ডেলিভারি",
-  bkash: "বিকাশ",
-};
+// অর্ডারের অবস্থা ও পেমেন্টের লেবেল ভাষা অনুযায়ী দেখাতে lib/i18n.ts-এর
+// orderStatusFor() / paymentMethodFor() ব্যবহার করুন (ডেটাবেসে কোড
+// English-এ জমা থাকে, লেবেল UI ভাষায় দেখানো হয়)।
 
 export const PLANS = ["বেসিক", "স্ট্যান্ডার্ড", "প্রিমিয়াম"];
 
@@ -107,12 +103,12 @@ export function todayISO(): string {
 }
 
 export function taka(n: number): string {
-  return "৳" + n.toLocaleString("bn-BD");
+  return takaFor("bn", n);
 }
 
 // সংখ্যা বাংলা ডিজিটে দেখানো: 123 → ১২৩, 4.50 → ৪.৫০
 export function bnNum(n: number | string): string {
-  return String(n).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
+  return numFor("bn", n);
 }
 
 export function daysLeft(expiry: string): number {
