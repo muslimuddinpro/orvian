@@ -115,8 +115,10 @@ html.lang-en .steps li::before { content: counter(step, decimal); }
   align-items: center;
   gap: 16px;
 }
-.logo { display: inline-flex; align-items: center; gap: 8px; font-size: 26px; font-weight: 600; line-height: 1.2; color: var(--ink); white-space: nowrap; }
+.logo { display: inline-flex; align-items: center; gap: 4px; font-size: 26px; font-weight: 600; line-height: 1.2; color: var(--ink); white-space: nowrap; }
 .logo .logo-mark { flex: 0 0 auto; display: block; }
+/* লোগোর ওয়ার্ডমার্ক: O মার্কটাই নামের প্রথম অক্ষর, তাই পাশে শুধু "rvian" — ১ নম্বর Serif (italic) স্টাইলে। */
+.logo-word { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 500; letter-spacing: 0.01em; }
 .logo:hover { text-decoration: none; }
 .topbar nav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; align-items: center; }
 .topbar nav a {

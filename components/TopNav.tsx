@@ -26,8 +26,8 @@ export default function TopNav({ loggedIn = false }: { loggedIn?: boolean }) {
     <header className="topbar">
       <div className="topbar-inner">
         <Link href="/" className="logo" onClick={() => setOpen(false)}>
-          <LogoMark />
-          Orvian
+          <LogoMark size={30} />
+          <span className="logo-word">rvian</span>
         </Link>
         <button
           type="button"

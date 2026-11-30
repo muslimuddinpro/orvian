@@ -33,7 +33,7 @@ export default async function Home() {
             </div>
           </div>
           <div className="hero-preview" aria-label={t.home.previewLabel}>
-            <div className="hero-preview-head"><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><LogoMark size={22} /><b>Orvian</b></span><span>{t.home.previewLabel}</span></div>
+            <div className="hero-preview-head"><span style={{ display: "inline-flex", alignItems: "center", gap: 2 }}><LogoMark size={22} /><b className="logo-word">rvian</b></span><span>{t.home.previewLabel}</span></div>
             <div className="hero-preview-stats">
               <div className="hero-preview-stat"><b>{numFor(lang, counts.stores)}</b><span>{t.home.stats.stores}</span></div>
               <div className="hero-preview-stat"><b>{numFor(lang, counts.products)}</b><span>{t.home.stats.products}</span></div>

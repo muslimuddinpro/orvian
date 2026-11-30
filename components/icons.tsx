@@ -76,20 +76,19 @@ export function IconWallet({ size = 24 }: IconProps) {
 // Orvian লোগো মার্ক (inline SVG) — কালো শপিং ব্যাগ, কমলা হাতলসহ।
 // রঙ সাইটের থিমে: ব্যাগ কালো #111111, হাতল কমলা অ্যাকসেন্ট #c2410c।
 // PNG নয়, তাই GitHub-এ পুশ করা যায়.
+// Orvian লোগো মার্ক (inline SVG) — কালো O রিং, ওপরে ডানদিকে কমলা ডটসহ।
+// এই O-ই ব্র্যান্ড নামের প্রথম অক্ষর; পাশের ওয়ার্ডমার্কে শুধু "rvian" লেখা হয়।
 export function LogoMark({ size = 34 }: IconProps) {
-  const width = Math.round((size * 60) / 56);
   return (
     <svg
       className="logo-mark"
-      width={width}
+      width={size}
       height={size}
-      viewBox="0 0 60 56"
+      viewBox="0 0 40 40"
       aria-hidden="true"
     >
-      <path d="M12 18h36l-4 32a4 4 0 0 1-4 3.6H20A4 4 0 0 1 16 50L12 18Z" fill="#111111" />
-      <path d="M21 18v-3a9 9 0 0 1 18 0v3" fill="none" stroke="#c2410c" strokeWidth="4" strokeLinecap="round" />
-      <path d="M24 30h12" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
-      <path d="M24 38h8" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="20" cy="21" r="13.5" fill="none" stroke="#111111" strokeWidth="6.5" />
+      <circle cx="31.5" cy="8.5" r="4.6" fill="#c2410c" />
     </svg>
   );
 }
