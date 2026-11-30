@@ -519,7 +519,7 @@ const bn: Dict = {
       },
       {
         name: "স্ট্যান্ডার্ড",
-        desc: "চলমান দোকানের জন্য সবচেয়ে জনপ্রিয়",
+        desc: "চলমান দোকানের জন্য",
         fee: 1000,
         features: ["সীমাহীন পণ্য", "বিকাশ পেমেন্ট যাচাই", "ক্যাটাগরি ও স্টক ব্যবস্থাপনা"],
       },
@@ -907,7 +907,7 @@ const en: Dict = {
       },
       {
         name: "Standard",
-        desc: "Most popular for running shops",
+        desc: "For running shops",
         fee: 1000,
         features: ["Unlimited products", "bKash payment verification", "Category & stock management"],
       },

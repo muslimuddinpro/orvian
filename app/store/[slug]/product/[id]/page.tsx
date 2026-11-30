@@ -56,7 +56,7 @@ export default async function ProductPage({ params }: { params: { slug: string; 
               {t.productPage.storeLabel}: <Link href={`/store/${store.slug}`}>{store.name}</Link>
               {category && <> · {t.productPage.categoryLabel}: {category.name}</>}
             </p>
-            <p style={{ fontSize: 28, fontWeight: 700, color: "var(--accent)", margin: "8px 0" }}>
+            <p style={{ fontSize: 28, fontWeight: 500, color: "var(--accent)", margin: "8px 0" }}>
               {takaFor(lang, product.price)}
             </p>
             <p>

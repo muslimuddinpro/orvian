@@ -1,7 +1,7 @@
 import Link from "next/link";
 import TopNav from "@/components/TopNav";
 import Faq from "@/components/Faq";
-import { IconShop, IconBox, IconCart, IconWallet } from "@/components/icons";
+import { IconShop, IconBox, IconCart, IconWallet, LogoMark } from "@/components/icons";
 import { getPublicCounts, getActiveStores, getSession } from "@/lib/db";
 import { getDict } from "@/lib/lang-server";
 import { numFor, takaFor } from "@/lib/i18n";
@@ -33,7 +33,7 @@ export default async function Home() {
             </div>
           </div>
           <div className="hero-preview" aria-label={t.home.previewLabel}>
-            <div className="hero-preview-head"><b>Orvian</b><span>{t.home.previewLabel}</span></div>
+            <div className="hero-preview-head"><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><LogoMark size={22} /><b>Orvian</b></span><span>{t.home.previewLabel}</span></div>
             <div className="hero-preview-stats">
               <div className="hero-preview-stat"><b>{numFor(lang, counts.stores)}</b><span>{t.home.stats.stores}</span></div>
               <div className="hero-preview-stat"><b>{numFor(lang, counts.products)}</b><span>{t.home.stats.products}</span></div>
@@ -44,12 +44,6 @@ export default async function Home() {
             ))}
           </div>
         </section>
-
-        <div className="grid grid-3 mt">
-          <div className="card stat-card"><div className="stat-num">{numFor(lang, counts.stores)}</div><div className="stat-label">{t.home.stats.stores}</div></div>
-          <div className="card stat-card"><div className="stat-num">{numFor(lang, counts.products)}</div><div className="stat-label">{t.home.stats.products}</div></div>
-          <div className="card stat-card stat-accent"><div className="stat-num">{numFor(lang, counts.orders)}</div><div className="stat-label">{t.home.stats.orders}</div></div>
-        </div>
 
         <h2>{t.home.featuresTitle}</h2>
         <div className="grid grid-4">

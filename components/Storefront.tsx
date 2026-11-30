@@ -123,7 +123,7 @@ export default function Storefront({
               <p className="muted" style={{ margin: "0 0 8px" }}>
                 {p.description ? p.description.slice(0, 80) : t.storefront.noDescription}
               </p>
-              <p style={{ margin: "0 0 8px", fontSize: 20, fontWeight: 700, color: "var(--accent)" }}>
+              <p style={{ margin: "0 0 8px", fontSize: 20, fontWeight: 500, color: "var(--accent)" }}>
                 {takaFor(lang, p.price)}
               </p>
               <p style={{ margin: "0 0 12px" }}>
@@ -148,7 +148,7 @@ export default function Storefront({
 
       <div className="card mt">
         <h2 style={{ marginTop: 0 }}>
-          <IconCart size={22} /> {t.storefront.cartTitle} ({numUnit(lang, count)})
+          <IconCart size={24} /> {t.storefront.cartTitle} ({numUnit(lang, count)})
         </h2>
         {cart.length === 0 ? (
           <p className="muted">{t.storefront.cartEmpty}</p>
